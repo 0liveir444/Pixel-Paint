@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Paint</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#1e1e1e;
+    color:white;
+    text-align:center;
+}
+
+h1{
+    margin:20px 0;
+}
+
+.controls{
+    margin-bottom:15px;
+}
+
+button, input{
+    padding:8px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button{
+    background:#333;
+    color:white;
+}
+
+button:hover{
+    background:#555;
+}
+
+#grid{
+    display:grid;
+    margin:20px auto;
+    width:600px;
+    height:600px;
+    background:white;
+    box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+
+.pixel{
+    border:1px solid #eee;
+    background:white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎨 Pixel Paint</h1>
+
+<div class="controls">
+    <input type="color" id="colorPicker" value="#000000">
+    <button onclick="clearGrid()">Limpar</button>
+    <button onclick="toggleEraser()">Borracha</button>
+    <button onclick="changeSize()">Novo Tamanho</button>
+</div>
+
+<div id="grid"></div>
+
+<script>
+const grid = document.getElementById("grid");
+const colorPicker = document.getElementById("colorPicker");
+
+let currentColor = colorPicker.value;
+let isDrawing = false;
+let eraser = false;
+let size = 16;
+
+colorPicker.addEventListener("input", (e) => {
+    currentColor = e.target.value;
+    eraser = false;
+});
+
+document.body.onmousedown = () => isDrawing = true;
+document.body.onmouseup = () => isDrawing = false;
+
+function createGrid(size){
+    grid.innerHTML = "";
+    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+    for(let i=0;i<size*size;i++){
+        const pixel = document.createElement("div");
+        pixel.classList.add("pixel");
+
+        pixel.addEventListener("mouseover", () => {
+            if(isDrawing){
+                pixel.style.background = eraser ? "white" : currentColor;
+            }
+        });
+
+        pixel.addEventListener("mousedown", () => {
+            pixel.style.background = eraser ? "white" : currentColor;
+        });
+
+        grid.appendChild(pixel);
+    }
+}
+
+function clearGrid(){
+    document.querySelectorAll(".pixel").forEach(p => {
+        p.style.background = "white";
+    });
+}
+
+function toggleEraser(){
+    eraser = !eraser;
+}
+
+function changeSize(){
+    let newSize = prompt("Digite o tamanho da grade (ex: 16, 32, 64):");
+    newSize = parseInt(newSize);
+
+    if(newSize > 0 && newSize <= 100){
+        size = newSize;
+        createGrid(size);
+    } else {
+        alert("Escolha um número entre 1 e 100");
+    }
+}
+
+createGrid(size);
+</script>
+
+</body>
+</html>
+<h1> Feito Por Jose Thyago</h1>
